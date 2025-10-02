@@ -11,7 +11,7 @@ load_dotenv()
 app = FastAPI(title="Items API", description="Simple API for managing items")
 
 HOST_PORT = int(os.getenv("HOST_PORT", "8000"))
-CLIENT_PORT = int(os.getenv("CLIENT_PORT", "3000"))
+CLIENT_PORT = int(os.getenv("CLIENT_PORT", "5173"))
 
 # Configure CORS
 app.add_middleware(
