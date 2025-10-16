@@ -14,3 +14,34 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Setup and Running the Frontend
+
+### Prerequisites
+- Bun installed (https://bun.sh/)
+- Backend FastAPI server running at http://localhost:8000
+
+### Installation
+Run the following command in the frontend directory:
+```
+bun install
+```
+
+### Development Server
+Start the development server:
+```
+bun dev
+```
+The app will run on http://localhost:5173.
+
+### Testing
+Run tests with Vitest:
+```
+bun test
+```
+
+### Integration Notes
+- The frontend integrates with the backend via API calls using Axios.
+- Authentication uses cookies (withCredentials: true).
+- Ensure the backend is running before testing auth flows.
+- Routes: / (redirects based on auth), /login, /signup, /dashboard (protected).

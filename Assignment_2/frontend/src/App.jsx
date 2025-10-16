@@ -1,65 +1,96 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import Hero from './Hero.jsx'
-import axios from 'axios'
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Login from './components/Login';
+import Signup from './components/Signup';
+import Dashboard from './components/Dashboard';
+import { getMe, logout } from './utils/auth';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+const AuthContext = createContext();
 
-  // Login States
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-
-  // State to hold the HTML content from the FastAPI backend
-  const [htmlContent, setHtmlContent] = useState(null)
-  const [redisContent, setRedisContent] = useState(null)
-
-  const fastapiExample = async () => {
-    console.log("We are trying to reach out to FastAPI")
-    try {
-      const response = await axios.get("http://localhost:8000/react-demo")
-      console.log(JSON.stringify(response.data));
-      // Store the received HTML string in the state
-      setHtmlContent(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setHtmlContent("<p style='color:red;'>Failed to fetch data.</p>");
-    }
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
   }
+  return context;
+};
 
-  const redisTestSet = async () => {
-    console.log("We are trying to reach out to FastAPI")
-    try {
-      const response = await axios.get("http://localhost:8000/redis-set-test")
-      console.log(JSON.stringify(response.data));
-      // Store the received HTML string in the state
-      setRedisContent(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setRedisContent("<p style='color:red;'>Failed to fetch data.</p>");
-    }
-  }
+const AuthProvider = ({ children }) => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const redisTestGet = async () => {
-    console.log("We are trying to reach out to FastAPI")
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        await getMe();
+        setIsLoggedIn(true);
+      } catch (err) {
+        setIsLoggedIn(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
+  const login = () => {
+    setIsLoggedIn(true);
+  };
+
+  const logOut = async () => {
     try {
-      const response = await axios.get("http://localhost:8000/redis-get-test")
-      console.log(JSON.stringify(response.data));
-      // Store the received HTML string in the state
-      setRedisContent(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setRedisContent("<p style='color:red;'>Failed to fetch data.</p>");
+      await logout();
+    } catch (err) {
+      // Ignore logout errors
     }
+    setIsLoggedIn(false);
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
   }
 
   return (
-    <>
-      <Hero />
-    </>
-  )
-}
+    <AuthContext.Provider value={{ isLoggedIn, login, logOut }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
 
-export default App
+const ProtectedRoute = ({ children }) => {
+  const { isLoggedIn } = useAuth();
+  return isLoggedIn ? children : <Navigate to="/login" replace />;
+};
+
+const AppContent = () => {
+  const { isLoggedIn } = useAuth();
+
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/" element={<Navigate to={isLoggedIn ? "/dashboard" : "/login"} replace />} />
+    </Routes>
+  );
+};
+
+const App = () => {
+  return (
+    <Router>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </Router>
+  );
+};
+
+export default App;
