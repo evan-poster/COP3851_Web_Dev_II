@@ -7,13 +7,14 @@ from fastapi import FastAPI
 from tortoise import Tortoise
 from backend.redis import RedisAdapter
 from backend.session import SessionManager
+from backend.config import DATABASE_URL
 
 @asynccontextmanager
 async def keiser_lifespan(app: FastAPI):
-    try: 
+    try:
         await Tortoise.init(
-            db_url=f"postgres://{os.getenv("USER")}:{os.getenv("PASSWORD")}@localhost:5432/keiser",
-            modules={"models": ["backend.app.models"]}
+            db_url=DATABASE_URL,
+            modules={"models": ["backend.app.models.user", "backend.app.models.post"]}
         )
         await Tortoise.generate_schemas()
     except Exception as e:

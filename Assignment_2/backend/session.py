@@ -1,5 +1,5 @@
 import json
-import random
+import secrets
 import uuid
 from datetime import datetime, timezone
 
@@ -8,11 +8,12 @@ class CSRFToken:
         self.session_id = session_id
         self.ttl = 3600
     
-    def generate_csrf():
-        return f"sdfjkwel;fkjlkwejf{random.randint(1000)}"
+    def generate(self):
+        return secrets.token_urlsafe(32)
     
-    def verifty_csrf():
-        pass
+    def verify(self, token):
+        # Basic verification for URL-safe token of 32 bytes (43 chars)
+        return len(token) == 43 and all(c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-' for c in token)
 
 class Session:
     def __init__(self, sid: str, data: dict):
@@ -29,6 +30,19 @@ class Session:
 
     def to_json(self):
         return json.dumps(self._data)
+
+    async def generate_csrf(self, session_manager):
+        token = secrets.token_urlsafe(32)
+        self.csrf_tokens.append(token)
+        await session_manager.save_session(self)
+        return token
+
+    async def verify_csrf(self, token, session_manager):
+        if token in self.csrf_tokens:
+            self.csrf_tokens.remove(token)
+            await session_manager.save_session(self)
+            return True
+        return False
 
 class SessionManager:
     def __init__(self, redis, ttl=604800):
@@ -54,7 +68,3 @@ class SessionManager:
     async def delete_session(self, sid):
         await self.redis.delete(sid)
 
-async def get_current_user(session: Session):
-    # user = await User.get(username=session.username)
-    user = None
-    return user

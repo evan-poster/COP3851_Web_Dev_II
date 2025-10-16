@@ -1,13 +1,17 @@
-# from datetime import datetime
+from tortoise import fields, models
+from .user import User
 
-# from tortoise import fields, models
+class Post(models.Model):
+    post_id = fields.IntField(pk=True)
+    user = fields.ForeignKeyField("models.User", related_name="posts")
 
-# class Post(models.Model):
-#     post_id = fields.IntField(primary_key=True)
+    content = fields.TextField()
 
-#     user_id = fields.ForeignKey("models.User", related_name="posts")
-    
-#     content = fields.TextField()
+    created_at = fields.DatetimeField(auto_now_add=True)
+    updated_at = fields.DatetimeField(auto_now=True)
 
-#     created_at = fields.DatetimeField(null=True)
-#     updated_at = fields.DatetimeField(null=True)
+    class Meta:
+        table = "posts"
+
+    def __str__(self):
+        return f"<Post {self.post_id} by {self.user.username}>"

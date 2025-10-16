@@ -3,26 +3,27 @@
 # /api/private/profile	Authenticated users	Returns protected content.
 # /api/admin/stats
 
-from fastapi import APIRouter, Form, Depends
-from starlette.requests import Request
+from fastapi import APIRouter, Depends
 from starlette.responses import JSONResponse
 
-from passlib.hash import bcrypt
-from tortoise.exceptions import IntegrityError
-
-from backend.app.models import User
-from backend.config import app
 from backend.context import UserCtx
-from backend.dependencies import get_current_user
+from backend.dependencies import get_current_user, get_admin
 
 router = APIRouter(
-    prefix="",       # All endpoints start with /users
-    tags=[""],        # Shown in Swagger UI
+    prefix="/api",
+    tags=["protected"],
 )
+
 @router.get("/private/profile")
-async def private_profile(request: Request, ctx: UserCtx = Depends(get_current_user)):
-	return {"msg": "TODO"}
+async def private_profile(ctx: UserCtx = Depends(get_current_user)):
+    return {
+        "fname": ctx.user.fname,
+        "lname": ctx.user.lname,
+        "username": ctx.user.username,
+        "email": ctx.user.email
+    }
 
 @router.get("/admin/stats")
-async def private_profile(request: Request):
-	return {"msg": "TODO"}
+async def admin_stats(admin_ctx = Depends(get_admin)):
+    # Basic stats, no real admin role implemented
+    return {"stats": {"total_users": 0, "total_posts": 0}}

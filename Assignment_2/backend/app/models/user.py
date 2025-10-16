@@ -20,6 +20,7 @@ class User(models.Model):
     activated_at = fields.DatetimeField(null=True)
     created_at = fields.DatetimeField(auto_now_add=True)
     updated_at = fields.DatetimeField(auto_now=True)
+    posts = fields.ReverseRelation("models.Post")
 
     def set_password(self, raw_password: str):
         """Hashes and stores the given password."""
