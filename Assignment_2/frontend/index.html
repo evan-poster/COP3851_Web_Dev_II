@@ -1,15 +1,145 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" type="text/css" href="https://storage.googleapis.com/keiser-web/css/animation.css" />
-    <link rel="stylesheet" type="text/css" href="https://storage.googleapis.com/keiser-web/css/color.css" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 2 Auth Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        form { margin-bottom: 20px; }
+        input, button { display: block; margin: 10px 0; padding: 8px; width: 100%; max-width: 300px; }
+        #status { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Auth Demo</h1>
+    <div id="auth-forms">
+        <h2>Signup</h2>
+        <form id="signup-form">
+            <input type="email" id="signup-email" placeholder="Email" required>
+            <input type="password" id="signup-password" placeholder="Password" required>
+            <button type="submit">Signup</button>
+        </form>
+
+        <h2>Login</h2>
+        <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <h2>Logout</h2>
+        <button id="logout-btn">Logout</button>
+
+        <h2>Change Password</h2>
+        <form id="change-password-form" class="hidden">
+            <input type="password" id="old-password" placeholder="Old Password" required>
+            <input type="password" id="new-password" placeholder="New Password" required>
+            <input type="text" id="csrf-token" placeholder="CSRF Token" required>
+            <button type="submit">Change Password</button>
+        </form>
+
+        <h2>Profile</h2>
+        <button id="profile-btn">Get Profile</button>
+
+        <h2>Admin Stats</h2>
+        <button id="admin-stats-btn">Get Admin Stats</button>
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const statusDiv = document.getElementById('status');
+
+        function showStatus(message, isError = false) {
+            statusDiv.textContent = message;
+            statusDiv.style.color = isError ? 'red' : 'green';
+        }
+
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) throw new Error(await response.text());
+                return await response.json();
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, true);
+                throw error;
+            }
+        }
+
+        // Signup
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const data = await apiCall(`${API_BASE}/auth/signup`, {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+            showStatus('Signup successful!');
+            document.getElementById('csrf-token').value = data.csrf_token;  // Store CSRF
+            document.getElementById('change-password-form').classList.remove('hidden');
+        });
+
+        // Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const data = await apiCall(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+            showStatus('Login successful!');
+            document.getElementById('csrf-token').value = data.csrf_token;
+            document.getElementById('change-password-form').classList.remove('hidden');
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await apiCall(`${API_BASE}/auth/logout`, { method: 'POST' });
+            showStatus('Logged out!');
+            document.getElementById('change-password-form').classList.add('hidden');
+        });
+
+        // Change Password
+        document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldPassword = document.getElementById('old-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const csrfToken = document.getElementById('csrf-token').value;
+            const data = await apiCall(`${API_BASE}/auth/change-password`, {
+                method: 'POST',
+                body: JSON.stringify({ old_password: oldPassword, new_password: newPassword, csrf_token: csrfToken })
+            });
+            showStatus('Password changed!');
+            document.getElementById('csrf-token').value = data.csrf_token;
+        });
+
+        // Profile
+        document.getElementById('profile-btn').addEventListener('click', async () => {
+            const data = await apiCall(`${API_BASE}/private/profile`);
+            showStatus(`Profile: ${JSON.stringify(data, null, 2)}`);
+        });
+
+        // Admin Stats
+        document.getElementById('admin-stats-btn').addEventListener('click', async () => {
+            const data = await apiCall(`${API_BASE}/admin/stats`);
+            showStatus(`Admin Stats: ${JSON.stringify(data, null, 2)}`);
+        });
+
+        // Get me (for CSRF example)
+        document.getElementById('me-btn')?.addEventListener('click', async () => {
+            const data = await apiCall(`${API_BASE}/auth/me`);
+            showStatus(`Me: ${JSON.stringify(data, null, 2)}`);
+            if (data.csrf_token) document.getElementById('csrf-token').value = data.csrf_token;
+        });
+    </script>
+</body>
 </html>
