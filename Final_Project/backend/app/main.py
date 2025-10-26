@@ -6,6 +6,7 @@ from app.database import init_db, close_db
 from app.models import User, Task, User_Pydantic, UserIn_Pydantic, Task_Pydantic, TaskIn_Pydantic
 from app.auth import authenticate_user, get_current_user, get_password_hash, create_access_token
 from app.config import DATABASE_URL
+from pydantic import BaseModel
 
 app = FastAPI(title="Laser Tasks API")
 
@@ -45,9 +46,13 @@ async def register(user: UserIn_Pydantic):
     return await User_Pydantic.from_tortoise_orm(user_obj)
 
 
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
 @app.post("/login")
-async def login(username: str, password: str):
-    user = await authenticate_user(username, password)
+async def login(request: LoginRequest):
+    user = await authenticate_user(request.username, request.password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
