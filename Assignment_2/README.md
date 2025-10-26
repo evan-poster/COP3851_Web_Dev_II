@@ -77,12 +77,14 @@ ENVIRONMENT=development
 ### 3. Install Backend Dependencies
 
 ```bash
-# Install dependencies with uv
-uv pip install fastapi uvicorn[standard] tortoise-orm[asyncpg] redis passlib[bcrypt] python-dotenv pydantic-settings python-multipart
+# Install production dependencies
+uv pip install fastapi uvicorn[standard] tortoise-orm[asyncpg] redis bcrypt python-dotenv pydantic-settings python-multipart
 
-# For development/testing, also install:
+# Install test dependencies
 uv pip install pytest pytest-asyncio httpx fakeredis
 ```
+
+**Note:** We use `bcrypt` directly instead of `passlib[bcrypt]` for better control over the 72-byte limit.
 
 ### 4. Install Frontend Dependencies
 

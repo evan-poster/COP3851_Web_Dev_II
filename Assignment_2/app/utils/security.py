@@ -1,8 +1,4 @@
-from passlib.context import CryptContext
-
-# bcrypt context for password hashing
-# Note: bcrypt has a 72-byte limit, passwords should be truncated or rejected if longer
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+import bcrypt
 
 # Maximum password length (bcrypt limit is 72 bytes)
 MAX_PASSWORD_LENGTH = 72
@@ -22,9 +18,11 @@ def hash_password(password: str) -> str:
         bcrypt truncates passwords after 72 bytes. This function enforces
         the limit by truncating the password before hashing.
     """
-    # Truncate to bcrypt's 72-byte limit
-    truncated = password[:MAX_PASSWORD_LENGTH]
-    return pwd_context.hash(truncated)
+    # Encode to bytes and truncate to bcrypt's 72-byte limit
+    password_bytes = password.encode('utf-8')[:MAX_PASSWORD_LENGTH]
+    # Hash with bcrypt
+    hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+    return hashed.decode('utf-8')
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -38,6 +36,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     Returns:
         True if password matches, False otherwise
     """
-    # Truncate to bcrypt's 72-byte limit
-    truncated = plain_password[:MAX_PASSWORD_LENGTH]
-    return pwd_context.verify(truncated, hashed_password)
+    # Encode to bytes and truncate to bcrypt's 72-byte limit
+    password_bytes = plain_password.encode('utf-8')[:MAX_PASSWORD_LENGTH]
+    hashed_bytes = hashed_password.encode('utf-8')
+    return bcrypt.checkpw(password_bytes, hashed_bytes)

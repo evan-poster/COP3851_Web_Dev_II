@@ -79,10 +79,10 @@ async def signup(
         )
     
     # Validate password length (bcrypt 72-byte limit)
-    if len(request_data.password) > 72:
+    if len(request_data.password.encode('utf-8')) > 72:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password too long (max 72 characters)"
+            detail="Password too long (max 72 bytes)"
         )
     
     # Create user
@@ -222,10 +222,10 @@ async def change_password(
         )
     
     # Validate new password length
-    if len(request_data.new_password) > 72:
+    if len(request_data.new_password.encode('utf-8')) > 72:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password too long (max 72 characters)"
+            detail="Password too long (max 72 bytes)"
         )
     
     # Update password
