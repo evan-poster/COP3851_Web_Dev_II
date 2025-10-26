@@ -16,9 +16,9 @@ class User(models.Model):
 
 class Task(models.Model):
     id = fields.IntField(pk=True)
-    user = fields.ForeignKeyField('models.User', related_name='tasks')
+    user_id = fields.IntField()
     task_description = fields.TextField()
-    parent_task = fields.ForeignKeyField('models.Task', related_name='subtasks', null=True)
+    parent_task_id = fields.IntField(null=True)
     created_at = fields.DatetimeField(auto_now_add=True)
 
     class Meta:

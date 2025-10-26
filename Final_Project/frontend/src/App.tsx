@@ -16,7 +16,7 @@ interface User {
 }
 
 // API base URL
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'http://localhost:8010';
 
 // Auth context
 const AuthContext = React.createContext<{
@@ -66,6 +66,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
 
 // Login component
 function Login() {
+  const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const { login } = React.useContext(AuthContext);
@@ -73,30 +74,52 @@ function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await login(username, password);
-    } catch (error) {
-      alert('Login failed');
+      if (isLogin) {
+        await login(username, password);
+      } else {
+        // Register
+        await axios.post(`${API_BASE_URL}/register`, {
+          username,
+          password_hash: password, // Note: frontend sends as password_hash
+        });
+        alert('Registration successful! Please login.');
+        setIsLogin(true);
+      }
+    } catch (error: any) {
+      alert(isLogin ? 'Login failed' : 'Registration failed');
     }
   };
 
   return (
     <div className="login">
-      <h2>Login</h2>
+      <h2>{isLogin ? 'Login' : 'Register'}</h2>
       <form onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          required
         />
         <input
           type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          required
         />
-        <button type="submit">Login</button>
+        <button type="submit">{isLogin ? 'Login' : 'Register'}</button>
       </form>
+      <p>
+        {isLogin ? "Don't have an account?" : "Already have an account?"}
+        <button
+          type="button"
+          onClick={() => setIsLogin(!isLogin)}
+          className="link-button"
+        >
+          {isLogin ? 'Register' : 'Login'}
+        </button>
+      </p>
     </div>
   );
 }
