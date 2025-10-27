@@ -1,0 +1,50 @@
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.header h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.taskTree {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.taskTree li {
+  margin-bottom: var(--spacing-md);
+}
+
+.taskCard {
+  margin-bottom: var(--spacing-sm);
+}
+
+.taskItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.taskDescription {
+  flex: 1;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: var(--spacing-xl);
+  margin: 0;
+}
