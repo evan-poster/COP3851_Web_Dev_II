@@ -16,18 +16,77 @@
   margin: 0;
 }
 
-.taskList {
+.emptyState {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: var(--spacing-xl);
+  margin: 0;
+}
+
+/* Selection Mode */
+.selectionMode {
+  margin-top: var(--spacing-lg);
+}
+
+.selectionTitle {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.selectionSubtitle {
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--spacing-xl) 0;
+}
+
+.taskSelection {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.selectionCard {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
+}
+
+.selectionCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.selectionItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: var(--spacing-lg);
 }
 
-.taskCard {
-  transition: transform var(--transition-fast);
+/* Focus Mode */
+.focusMode {
+  margin-top: var(--spacing-lg);
 }
 
-.taskCard:hover {
-  transform: translateY(-2px);
+.focusCard {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.05) 0%, rgba(52, 152, 219, 0.02) 100%);
+  border: 2px solid var(--color-primary);
+}
+
+.focusHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.focusTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin: 0;
 }
 
 .taskItem {
@@ -42,10 +101,11 @@
 }
 
 .taskDescription {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   margin: 0 0 var(--spacing-sm) 0;
+  line-height: var(--line-height-tight);
 }
 
 .taskMeta {
@@ -54,16 +114,22 @@
   margin: 0;
 }
 
-.emptyState {
-  text-align: center;
-  color: var(--color-text-secondary);
-  padding: var(--spacing-xl);
-  margin: 0;
-}
-
+/* Responsive */
 @media (max-width: 640px) {
-  .taskItem {
+  .taskItem,
+  .selectionItem {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .focusHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .taskItem button,
+  .selectionItem button {
+    width: 100%;
   }
 }
