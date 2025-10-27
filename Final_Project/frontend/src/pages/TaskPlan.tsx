@@ -50,6 +50,20 @@ export function TaskPlan() {
   };
 
   const buildTaskTree = (parentId: number | null = null): Task[] => {
+    // Get all task IDs that exist
+    const existingTaskIds = new Set(tasks.map(t => t.id));
+    
+    // For top level (parentId === null), include:
+    // 1. Tasks with no parent (parent_task_id === null)
+    // 2. Orphaned tasks (parent_task_id points to non-existent task)
+    if (parentId === null) {
+      return tasks.filter(task =>
+        task.parent_task_id === null ||
+        (task.parent_task_id !== null && !existingTaskIds.has(task.parent_task_id))
+      );
+    }
+    
+    // For other levels, only return direct children
     return tasks.filter(task => task.parent_task_id === parentId);
   };
 
