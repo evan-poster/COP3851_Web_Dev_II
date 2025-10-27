@@ -39,48 +39,70 @@ export function TaskExecute() {
 
   // Get leaf tasks (tasks with no children)
   const getLeafTasks = (): Task[] => {
-    const taskIds = new Set(tasks.map(t => t.id));
     const parentIds = new Set(tasks.map(t => t.parent_task_id).filter(id => id !== null));
     
     // A leaf task is one that has no children (its ID is not in parentIds)
     return tasks.filter(task => !parentIds.has(task.id));
   };
 
-  // Get top-level leaf tasks (leaf tasks with no parent or orphaned parent)
-  const getTopLevelLeafTasks = (): Task[] => {
-    const existingTaskIds = new Set(tasks.map(t => t.id));
-    const leafTasks = getLeafTasks();
+  // Calculate depth of each task in the tree
+  const getTaskDepth = (taskId: number, visited = new Set<number>()): number => {
+    if (visited.has(taskId)) return 0; // Prevent infinite loops
+    visited.add(taskId);
     
-    return leafTasks.filter(task => 
-      task.parent_task_id === null || 
-      !existingTaskIds.has(task.parent_task_id)
-    );
+    const task = tasks.find(t => t.id === taskId);
+    if (!task || task.parent_task_id === null) return 0;
+    
+    const parentExists = tasks.some(t => t.id === task.parent_task_id);
+    if (!parentExists) return 0; // Orphaned task
+    
+    return 1 + getTaskDepth(task.parent_task_id, visited);
+  };
+
+  // Get the deepest leaf tasks (tasks at the maximum depth with no children)
+  const getDeepestLeafTasks = (): Task[] => {
+    const leafTasks = getLeafTasks();
+    if (leafTasks.length === 0) return [];
+    
+    // Calculate depth for each leaf task
+    const tasksWithDepth = leafTasks.map(task => ({
+      task,
+      depth: getTaskDepth(task.id)
+    }));
+    
+    // Find maximum depth
+    const maxDepth = Math.max(...tasksWithDepth.map(t => t.depth));
+    
+    // Return all tasks at maximum depth
+    return tasksWithDepth
+      .filter(t => t.depth === maxDepth)
+      .map(t => t.task);
   };
 
   // Get the task to focus on
   const getFocusTask = (): Task | null => {
-    const topLevelLeafs = getTopLevelLeafTasks();
+    const deepestLeafs = getDeepestLeafTasks();
     
-    if (topLevelLeafs.length === 0) return null;
+    if (deepestLeafs.length === 0) return null;
     
     // If user has selected a task, return it
     if (selectedTaskId) {
-      const selected = topLevelLeafs.find(t => t.id === selectedTaskId);
+      const selected = deepestLeafs.find(t => t.id === selectedTaskId);
       if (selected) return selected;
     }
     
     // If only one task, auto-select it
-    if (topLevelLeafs.length === 1) {
-      return topLevelLeafs[0];
+    if (deepestLeafs.length === 1) {
+      return deepestLeafs[0];
     }
     
     // Multiple tasks available, need user to choose
     return null;
   };
 
-  const topLevelLeafTasks = getTopLevelLeafTasks();
+  const deepestLeafTasks = getDeepestLeafTasks();
   const focusTask = getFocusTask();
-  const needsSelection = topLevelLeafTasks.length > 1 && !selectedTaskId;
+  const needsSelection = deepestLeafTasks.length > 1 && !selectedTaskId;
 
   if (loading) {
     return <LoadingSpinner size="large" message="Loading tasks..." />;
@@ -118,10 +140,10 @@ export function TaskExecute() {
           <Card>
             <h3 className={styles.selectionTitle}>Choose Your Next Task</h3>
             <p className={styles.selectionSubtitle}>
-              You have {topLevelLeafTasks.length} tasks ready to work on. Select one to focus:
+              You have {deepestLeafTasks.length} deepest tasks ready to work on. Select one to focus:
             </p>
             <div className={styles.taskSelection}>
-              {topLevelLeafTasks.map((task) => (
+              {deepestLeafTasks.map((task) => (
                 <Card key={task.id} className={styles.selectionCard}>
                   <div className={styles.selectionItem}>
                     <div className={styles.taskContent}>
@@ -143,11 +165,11 @@ export function TaskExecute() {
         <div className={styles.focusMode}>
           <Card className={styles.focusCard}>
             <div className={styles.focusHeader}>
-              <h3 className={styles.focusTitle}>Current Focus</h3>
-              {topLevelLeafTasks.length > 1 && (
-                <Button 
-                  variant="secondary" 
-                  size="small" 
+              <h3 className={styles.focusTitle}>Current Focus (Deepest Task)</h3>
+              {deepestLeafTasks.length > 1 && (
+                <Button
+                  variant="secondary"
+                  size="small"
                   onClick={() => setSelectedTaskId(null)}
                 >
                   Choose Different Task
@@ -173,7 +195,7 @@ export function TaskExecute() {
       ) : (
         <Card>
           <p className={styles.emptyState}>
-            All your top-level tasks have subtasks. Complete the subtasks first in the Plan view!
+            No actionable tasks found. All tasks may have subtasks that need to be completed first!
           </p>
         </Card>
       )}
