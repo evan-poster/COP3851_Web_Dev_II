@@ -28,17 +28,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     const initAuth = async () => {
       const storedToken = authService.getToken();
+      const storedUsername = localStorage.getItem('username');
       if (storedToken) {
         setToken(storedToken);
         const isValid = await authService.validateToken();
-        if (isValid) {
+        if (isValid && storedUsername) {
           // Token is valid, we're authenticated
-          // Note: We don't have user info from token validation,
-          // but we know we're authenticated
-          setUser({ id: 0, username: 'User' }); // Placeholder
+          setUser({ id: 0, username: storedUsername });
         } else {
           // Token is invalid, clear it
           authService.removeToken();
+          localStorage.removeItem('username');
           setToken(null);
         }
       }
@@ -54,8 +54,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const { access_token } = response;
       
       authService.setToken(access_token);
+      localStorage.setItem('username', username);
       setToken(access_token);
-      setUser({ id: 0, username }); // We don't get user ID from login response
+      setUser({ id: 0, username });
       
       // Navigate to main app after successful login
       navigate('/capture');
@@ -78,6 +79,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(() => {
     authService.removeToken();
+    localStorage.removeItem('username');
     setToken(null);
     setUser(null);
     navigate('/login');
