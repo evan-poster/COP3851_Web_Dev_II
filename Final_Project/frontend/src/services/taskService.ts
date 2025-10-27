@@ -17,7 +17,8 @@ export const taskService = {
     const response = await api.post<Task>('/tasks', {
       task_description: taskDescription,
       parent_task_id: parentTaskId,
-    } as TaskCreateRequest);
+      user_id: 0, // Backend will override this with authenticated user's ID
+    });
     return response.data;
   },
 
@@ -32,7 +33,8 @@ export const taskService = {
     const response = await api.put<Task>(`/tasks/${taskId}`, {
       task_description: taskDescription,
       parent_task_id: parentTaskId,
-    } as TaskUpdateRequest);
+      user_id: 0, // Backend will verify this matches authenticated user
+    });
     return response.data;
   },
 
